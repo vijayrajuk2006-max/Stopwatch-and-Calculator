@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stopwatch App - SkillCraft Task</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: #fff;
+    }
+
+    .container {
+      text-align: center;
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    .time-display {
+      font-size: 2.5rem;
+      margin: 20px 0;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .start { background-color: #7741bd; color: white; }
+    .pause { background-color: #a3cb12; color: rgb(29, 101, 184); }
+    .reset { background-color: #dc3545; color: white; }
+    .lap { background-color: #129d20; color: white; }
+
+    .laps {
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+      background: rgba(181, 33, 68, 0.1);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .lap-item {
+      margin: 5px 0;
+      border-bottom: 1px solid #fff3;
+      padding-bottom: 5px;
+    }
+
+    @media (max-width: 500px) {
+      .time-display {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⏱️ Stopwatch</h1>
+    <div class="time-display" id="display">00:00:00.000</div>
+    <div class="buttons">
+      <button class="start" onclick="start()">Start</button>
+      <button class="pause" onclick="pause()">Pause</button>
+      <button class="reset" onclick="reset()">Reset</button>
+      <button class="lap" onclick="lap()">Lap</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let [hours, minutes, seconds, milliseconds] = [0, 0, 0, 0];
+    let display = document.getElementById("display");
+    let laps = document.getElementById("laps");
+    let interval = null;
+
+    function updateDisplay() {
+      let h = hours < 10 ? "0" + hours : hours;
+      let m = minutes < 10 ? "0" + minutes : minutes;
+      let s = seconds < 10 ? "0" + seconds : seconds;
+      let ms = milliseconds < 10
+        ? "00" + milliseconds
+        : milliseconds < 100
+        ? "0" + milliseconds
+        : milliseconds;
+      display.innerText = `${h}:${m}:${s}.${ms}`;
+    }
+
+    function start() {
+      if (interval !== null) return;
+      interval = setInterval(() => {
+        milliseconds += 10;
+        if (milliseconds >= 1000) {
+          milliseconds = 0;
+          seconds++;
+        }
+        if (seconds === 60) {
+          seconds = 0;
+          minutes++;
+        }
+        if (minutes === 60) {
+          minutes = 0;
+          hours++;
+        }
+        updateDisplay();
+      }, 10); // 10ms for better performance
+    }
+
+    function pause() {
+      clearInterval(interval);
+      interval = null;
+    }
+
+    function reset() {
+      pause();
+      [hours, minutes, seconds, milliseconds] = [0, 0, 0, 0];
+      updateDisplay();
+      laps.innerHTML = "";
+    }
+
+    function lap() {
+      if (interval === null) return;
+      const lapTime = display.innerText;
+      const lapItem = document.createElement("div");
+      lapItem.className = "lap-item";
+      lapItem.innerText = `Lap ${laps.children.length + 1}: ${lapTime}`;
+      laps.prepend(lapItem);
+    }
+
+    updateDisplay();
+  </script>
+</body>
+</html>
